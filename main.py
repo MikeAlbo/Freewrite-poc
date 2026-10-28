@@ -22,3 +22,6 @@ Steps to Complete:
 """
 
 # imports
+
+def main():
+    print("Placeholder - App run")
