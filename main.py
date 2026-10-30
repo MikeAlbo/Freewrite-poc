@@ -20,8 +20,68 @@ Steps to Complete:
 
 
 """
+from ast import Str
+from importlib.resources import path
 
 # imports
+from litellm import completion
+from pathlib import Path
+from typing import List, Dict
+
+# FreeWrite Folder Name
+FREEWRITEFOLDER = "freeWriting"
 
 def main():
-    print("Placeholder - App run")
+    print("Welcome to FreeWrite PoC")
+
+    folder = Path(FREEWRITEFOLDER)
+    cwd = Path.cwd()
+    folder_path = cwd.joinpath(folder.name)
+
+    if folder_path.is_dir():
+        print("Folder exists")
+    else:
+        setup_completed = setup_flow(folder_path)
+        if setup_completed:
+            print("Setup Completed")
+        else:
+            print("FreeWrite Setup Exited")
+
+
+
+
+def setup_flow(folder_path: Path) -> bool:
+    print(f"\n TO USE the program, a folder: {FREEWRITEFOLDER} will be created in the current directory. ")
+    answer = input('Enter "e" or "exit" to  exit the application without creating a new folder. Any other input will continue.')
+    if answer == "e" or answer == "exit":
+        return False
+
+    try:
+        Path(folder_path).mkdir(parents=True, exist_ok=True)
+        return True
+    except FileExistsError:
+        print("Folder already exists")
+        return False
+    except PermissionError:
+        print("Permission denied")
+        return False
+    except (FileNotFoundError, IsADirectoryError):
+        print("Folder not exists")
+        return False
+
+
+
+def launch_writing_app():
+    print("Launching app")
+
+def launch_ai_synthesis():
+    print("Launching AI synthesis")
+
+def launch_markdown_viewer():
+    print("Launching Markdown viewer")
+
+def launch_json_viewer():
+    print("Launching JSON viewer")
+
+def launch_freewrite_viewer():
+    print("Launching FreeWrite viewer")
