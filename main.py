@@ -6,8 +6,8 @@ Steps to Complete:
 4. Prompt user for title - default to day's date + 'freewrite'
 5. Create a folder with a title in the parent directory
 6. Touch file with title
-7. Open the default text editor for device
-8. Prompt the user to re-run the app with the "-ai" flag and filename
+7. Open the default text editor for the device
+8. Prompt the user to re-run the app with the "-AI" flag and filename
 9. AI workflow
     9a. Store API credentials in a seperate file, not added to git.
     9b. use LiteLLM to access AI API (local, openAPI)
@@ -22,11 +22,14 @@ Steps to Complete:
 """
 from ast import Str
 from importlib.resources import path
+from unittest import case
 
 # imports
-from litellm import completion
 from pathlib import Path
 from typing import List, Dict
+from enum import Enum
+
+
 
 # FreeWrite Folder Name
 FREEWRITEFOLDER = "freeWriting"
@@ -39,7 +42,8 @@ def main():
     folder_path = cwd.joinpath(folder.name)
 
     if folder_path.is_dir():
-        print("Folder exists")
+        print("Folder exists") #todo: remove
+        user_select_action()
     else:
         setup_completed = setup_flow(folder_path)
         if setup_completed:
@@ -71,17 +75,38 @@ def setup_flow(folder_path: Path) -> bool:
 
 
 
-def launch_writing_app():
+def launch_writing_app() -> bool:
     print("Launching app")
+    return True
 
-def launch_ai_synthesis():
+def launch_ai_synthesis() -> bool:
     print("Launching AI synthesis")
+    return True
 
-def launch_markdown_viewer():
+def launch_markdown_viewer() -> bool:
     print("Launching Markdown viewer")
+    return True
 
-def launch_json_viewer():
+def launch_json_viewer() -> bool:
     print("Launching JSON viewer")
+    return True
 
-def launch_freewrite_viewer():
+def launch_freewrite_viewer() -> bool:
     print("Launching FreeWrite viewer")
+    return True
+
+def user_select_action():
+    print("Select what you would like to do:")
+    print("Options: \n - write \n - ai \n - markdown \n - json \n - freewrite ")
+    while True:
+        user_choice = input("Action: ")
+        match user_choice:
+            case "write": return launch_writing_app(),
+            case "ai": return launch_ai_synthesis(),
+            case "markdown": return launch_markdown_viewer(),
+            case "json": return launch_json_viewer(),
+            case "freewrite": return launch_freewrite_viewer(),
+            case _: print("please select an option above")
+
+
+
