@@ -65,7 +65,7 @@ def prompt_user_for_file(files):
     """Presents matching files to the user and gets their selection."""
     print(f"\nFound {len(files)} matching files. Please select one:")
     for idx, file_path in enumerate(files, 1):
-        print(f"  [{idx}] {file_path}")
+        print(f"  [{idx}] {clean_path_output(file_path)}")
     print("  [0] Cancel")
 
     while True:
@@ -90,4 +90,7 @@ def generate_file_name(file_name: str | None = None) -> str:
     return file_name if file_name else "freeWriting-" + datetime.datetime.now().isoformat()
 
 
-
+def clean_path_output(full_path:str) -> str:
+    """clean the file path for displaying to the user"""
+    path = Path(full_path)
+    return f"{path.parent.name}/{path.name}"
