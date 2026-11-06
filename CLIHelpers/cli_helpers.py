@@ -87,7 +87,7 @@ def generate_file_name(file_name: str | None = None) -> str:
         If a file name is provided, return filename
         If a file name is not provided, generate a filename ("freeWriting-<timestamp>"), return
     """
-    return file_name if file_name else "freeWriting-" + datetime.datetime.now().isoformat()
+    return file_name if file_name else "freeWriting-" + datetime.datetime.now().strftime("%Y-%m-%d-%H%M%S")
 
 
 def clean_path_output(full_path:str) -> str:
