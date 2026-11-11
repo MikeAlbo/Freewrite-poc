@@ -78,12 +78,13 @@ def main():
                 f.write("")
                 # print(f"⏳ Awaiting processing to generate 'agent_response.md' and 'data.json' inside this folder.")
             launch_writing_environment(raw_writing_file)
-            if not args.no_ai:
-                # todo: create better end message for user with instructions
-                print("will not send to AI LLM")
-                print(args.__dict__)
-                sys.exit(0)
-            print("Sending to AI LLM") #todo: build prompt function to confirm send with error handle
+        # handle --no-ai flag in writing mode
+        if not args.no_ai:
+            # todo: create better end message for user with instructions
+            print("will not send to AI LLM")
+            print(args.__dict__)
+            sys.exit(0)
+        print("Sending to AI LLM") #todo: build prompt function to confirm send with error handle
 
     else:
         print(f"Searching storage structure at: '{app_config['root_storage']}'...")
