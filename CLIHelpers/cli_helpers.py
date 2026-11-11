@@ -2,6 +2,7 @@ import datetime
 import re
 import sys
 from pathlib import Path
+from typing import Tuple
 
 # Define where the application configuration lives
 APP_DIR = Path.home() / ".freeWritingPoC"
@@ -11,9 +12,9 @@ ENV_FILE = APP_DIR / ".env"
 
 def prepare_document_sandbox(filename_base, root_storage):
     """Creates a dedicated unique subdirectory folder for a new document string."""
-    clean_name = re.sub(r'[^\w\-_\. ]', '_', filename_base).replace(" ", "_")
+    clean_name = re.sub(r'[^\w\-_. ]', '_', filename_base).replace(" ", "_")
     doc_dir = Path(root_storage) / clean_name
-    doc_dir.mkdir(parents=True, exist_ok=True)
+    doc_dir.mkdir(parents=True, exist_ok=True) #todo: if dir exist use dir, else create new
     return doc_dir, clean_name
 
 
@@ -76,7 +77,7 @@ def prompt_user_for_file(files):
                 print("Operation cancelled.")
                 sys.exit(0)
             if 1 <= choice_idx <= len(files):
-                return files[choice_idx - 1]
+                return clean_path_output(files[choice_idx - 1])
             print(f"Invalid selection. Please choose a number between 0 and {len(files)}.")
         except ValueError:
             print("Please enter a valid integer.")
@@ -94,3 +95,37 @@ def clean_path_output(full_path:str) -> str:
     """clean the file path for displaying to the user"""
     path = Path(full_path)
     return f"{path.parent.name}/{path.name}"
+
+def verify_unique_filename(filename:str, search_dir: str) -> Tuple[str, bool]:
+    matched_files = find_files_by_regex(filename, search_dir)
+    if len(matched_files) == 0:
+        return filename, False
+
+    # handle filename exists
+    print(f"\nConflict Warning: '{filename}' already exists.")
+    print("  [1] Select/View existing file")
+    print("  [2] Enter a new filename")
+    print("  [3] Use timestamped version (name + date_time)")
+    print("  [0] Cancel and exit")
+
+    while True:
+        choice = input("\nEnter choice (0-3): ").strip()
+        if choice == "0":
+            print("Operation cancelled.")
+            sys.exit(0)
+        elif choice == "1":
+            return prompt_user_for_file(matched_files), True
+        elif choice == "2":
+            new_name = input("Enter new filename: ").strip()
+            if new_name:
+                return new_name, False
+            print("Filename cannot be empty.")
+        elif choice == "3":
+            timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+            p = Path(filename)
+            new_filename = f"{p.stem}_{timestamp}{p.suffix}"
+            modified_path = new_filename
+            print(f"Generated timestamped name: {new_filename}")
+            return modified_path, False
+        else:
+            print("Invalid choice. Please enter 0, 1, 2, or 3.")

@@ -4,7 +4,7 @@ import sys
 
 from CLIHelpers import cli_helpers
 from CLIHelpers.cli_helpers import prepare_document_sandbox, show_welcome_screen, find_files_by_regex, \
-    prompt_user_for_file, generate_file_name, clean_path_output
+    prompt_user_for_file, generate_file_name, clean_path_output, verify_unique_filename
 from configApp.app_setup import ensure_application_setup, setup_user_configuration, handle_reset_request, \
     load_environment
 
@@ -61,17 +61,20 @@ def main():
 
     # 3. RUN INTERACTIVE APP ACTIONS
     if active_mode == "write":
-        #todo: check if filename already exist, prompt user to select existing file or submit a new name if exist
-        #todo: use  the filename generator in cli_helpers if no filename is given
+
         base_name = generate_file_name(args.filename)
-        doc_dir, safe_name = prepare_document_sandbox(base_name, app_config["root_storage"])
-        raw_writing_file = doc_dir / f"{safe_name}.txt"
-        print(f"📁 Created Sandbox Folder: {doc_dir}")
-        print(f"📝 Target Writing File:    {raw_writing_file.name}")
-        print(f"🤖 LLM Provider Active:   {app_config['provider'].upper()} ({app_config['model']})")
-        with open(raw_writing_file, "w", encoding="utf-8") as f:
-            f.write("Draft content placeholder...")
-            print(f"⏳ Awaiting processing to generate 'agent_response.md' and 'data.json' inside this folder.")
+        verified_base_name, does_file_exist = verify_unique_filename(base_name, app_config["root_storage"])
+        if does_file_exist:
+            print("Opening existing file...") #todo: implement open file to write
+        else:
+            doc_dir, safe_name = prepare_document_sandbox(verified_base_name, app_config["root_storage"])
+            raw_writing_file = doc_dir / f"{safe_name}.txt"
+            print(f"📁 Created Sandbox Folder: {doc_dir}")
+            print(f"📝 Target Writing File:    {raw_writing_file.name}")
+            print(f"🤖 LLM Provider Active:   {app_config['provider'].upper()} ({app_config['model']})")
+            with open(raw_writing_file, "w", encoding="utf-8") as f:
+                f.write("Draft content placeholder...")
+                print(f"⏳ Awaiting processing to generate 'agent_response.md' and 'data.json' inside this folder.")
     else:
         print(f"Searching storage structure at: '{app_config['root_storage']}'...")
         matching_files = find_files_by_regex(args.filename, search_dir=app_config["root_storage"])
