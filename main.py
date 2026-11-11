@@ -40,7 +40,7 @@ def main():
     mode_group.add_argument("-reset", action="store_true",
                             help="Delete configuration files and environment secret keys")
     parser.add_argument(
-        "--ai",
+        "--no-ai",
         action=argparse.BooleanOptionalAction,
         default=True,
         help="Toggle AI for write mode (e.g., --ai or --no-ai, defaults to true)"
@@ -62,12 +62,11 @@ def main():
 
     # 3. RUN INTERACTIVE APP ACTIONS
     if active_mode == "write":
-
+        #todo: extract into separate function
         base_name = generate_file_name(args.filename)
         verified_base_name, does_file_exist = verify_unique_filename(base_name, app_config["root_storage"])
         if does_file_exist:
             print("Opening existing file...")
-            #todo: implement open file to write
             launch_writing_environment(f"{app_config["root_storage"]}/{verified_base_name}")
         else:
             doc_dir, safe_name = prepare_document_sandbox(verified_base_name, app_config["root_storage"])
@@ -79,10 +78,17 @@ def main():
                 f.write("")
                 # print(f"⏳ Awaiting processing to generate 'agent_response.md' and 'data.json' inside this folder.")
             launch_writing_environment(raw_writing_file)
+            if not args.no_ai:
+                # todo: create better end message for user with instructions
+                print("will not send to AI LLM")
+                print(args.__dict__)
+                sys.exit(0)
+            print("Sending to AI LLM") #todo: build prompt function to confirm send with error handle
+
     else:
         print(f"Searching storage structure at: '{app_config['root_storage']}'...")
         matching_files = find_files_by_regex(args.filename, search_dir=app_config["root_storage"])
-
+        #todo: add in functions for other services
         if not matching_files:
             print(f"Error: No files found matching pattern '{args.filename}' inside local storage.", file=sys.stderr)
             sys.exit(1)
