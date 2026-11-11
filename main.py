@@ -7,6 +7,7 @@ from CLIHelpers.cli_helpers import prepare_document_sandbox, show_welcome_screen
     prompt_user_for_file, generate_file_name, clean_path_output, verify_unique_filename
 from configApp.app_setup import ensure_application_setup, setup_user_configuration, handle_reset_request, \
     load_environment
+from writing_app import launch_writing_environment
 
 
 def main():
@@ -65,7 +66,9 @@ def main():
         base_name = generate_file_name(args.filename)
         verified_base_name, does_file_exist = verify_unique_filename(base_name, app_config["root_storage"])
         if does_file_exist:
-            print("Opening existing file...") #todo: implement open file to write
+            print("Opening existing file...")
+            #todo: implement open file to write
+            launch_writing_environment(f"{app_config["root_storage"]}/{verified_base_name}")
         else:
             doc_dir, safe_name = prepare_document_sandbox(verified_base_name, app_config["root_storage"])
             raw_writing_file = doc_dir / f"{safe_name}.txt"
