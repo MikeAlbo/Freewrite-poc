@@ -76,8 +76,9 @@ def main():
             print(f"📝 Target Writing File:    {raw_writing_file.name}")
             print(f"🤖 LLM Provider Active:   {app_config['provider'].upper()} ({app_config['model']})")
             with open(raw_writing_file, "w", encoding="utf-8") as f:
-                f.write("Draft content placeholder...")
-                print(f"⏳ Awaiting processing to generate 'agent_response.md' and 'data.json' inside this folder.")
+                f.write("")
+                # print(f"⏳ Awaiting processing to generate 'agent_response.md' and 'data.json' inside this folder.")
+            launch_writing_environment(raw_writing_file)
     else:
         print(f"Searching storage structure at: '{app_config['root_storage']}'...")
         matching_files = find_files_by_regex(args.filename, search_dir=app_config["root_storage"])
