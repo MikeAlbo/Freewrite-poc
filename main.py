@@ -8,6 +8,7 @@ from CLIHelpers.cli_helpers import prepare_document_sandbox, show_welcome_screen
 from configApp.app_setup import ensure_application_setup, setup_user_configuration, handle_reset_request, \
     load_environment
 from writing_app import launch_writing_environment
+from view_document import open_editor_or_folder
 
 
 def main():
@@ -56,7 +57,7 @@ def main():
     elif args.ai_mode: active_mode = "ai"
     elif args.markdown: active_mode = "markdown"
     elif args.js: active_mode = "js"
-    elif args.view: active_mode = "view"
+    elif args.view: active_mode = "view" #todo: refactor to read
     if active_mode != "write" and not args.filename:
         parser.error(f"The -filename argument is required when using the -{active_mode} mode.")
 
@@ -85,7 +86,6 @@ def main():
             print(args.__dict__)
             sys.exit(0)
         print("Sending to AI LLM") #todo: build prompt function to confirm send with error handle
-
     else:
         print(f"Searching storage structure at: '{app_config['root_storage']}'...")
         matching_files = find_files_by_regex(args.filename, search_dir=app_config["root_storage"])
@@ -97,5 +97,7 @@ def main():
             target_file = matching_files[0]
             print(f"Found exact match: {clean_path_output(target_file)}")
         else:
-            target_file = prompt_user_for_file(matching_files)
-            print(f"\nExecuting {active_mode.upper()} mode on resolved file pathway: {clean_path_output(target_file)}")
+            target_file = f"{app_config["root_storage"]}/{prompt_user_for_file(matching_files)}"
+
+            print(f"\nExecuting {active_mode.upper()} mode on resolved file pathway: {target_file}")
+            open_editor_or_folder(target_file)
