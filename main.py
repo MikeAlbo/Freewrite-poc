@@ -32,7 +32,7 @@ def main():
 
     # CLI Architecture
     mode_group = parser.add_mutually_exclusive_group()
-    mode_group.add_argument("-write", action="store_true", help="Create/write a new file (Default Mode)")
+    mode_group.add_argument("-write", "-w", action="store_true", help="Create/write a new file (Default Mode)")
     mode_group.add_argument("-ai", dest="ai_mode", action="store_true", help="Send a file to an AI agent")
     mode_group.add_argument("-markdown", "-md", action="store_true", help="Open a given file in markdown")
     mode_group.add_argument("-js","-json", action="store_true", help="Open a JSON file")
@@ -72,9 +72,13 @@ def main():
         else:
             doc_dir, safe_name = prepare_document_sandbox(verified_base_name, app_config["root_storage"])
             raw_writing_file = doc_dir / f"{safe_name}.txt"
-            print(f"📁 Created Sandbox Folder: {doc_dir}")
-            print(f"📝 Target Writing File:    {raw_writing_file.name}")
-            print(f"🤖 LLM Provider Active:   {app_config['provider'].upper()} ({app_config['model']})")
+            print(f"\n------\n📁 Creating Folder: {doc_dir}")
+            print(f"📝 New Writing File:    {raw_writing_file.name}")
+            if args.ai:
+                print(f"🤖 LLM Provider Active:   {app_config['provider'].upper()} ({app_config['model']})\n------\n ")
+            else:
+                print("Will not automatically send to AI LLM. \n------\n ")
+
             with open(raw_writing_file, "w", encoding="utf-8") as f:
                 f.write("")
                 # print(f"⏳ Awaiting processing to generate 'agent_response.md' and 'data.json' inside this folder.")
