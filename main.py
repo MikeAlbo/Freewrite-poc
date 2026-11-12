@@ -83,13 +83,22 @@ def main():
         if not args.no_ai:
             # todo: create better end message for user with instructions
             print("will not send to AI LLM")
-            print(args.__dict__)
+            print(args.__dict__) #todo: remove
             sys.exit(0)
         print("Sending to AI LLM") #todo: build prompt function to confirm send with error handle
     else:
         print(f"Searching storage structure at: '{app_config['root_storage']}'...")
-        matching_files = find_files_by_regex(args.filename, search_dir=app_config["root_storage"])
-        #todo: add in functions for other services
+
+        # set file extension for regex search
+        extension = None
+        if active_mode == "view": extension = ".txt"
+        elif active_mode == "markdown": extension = ".md"
+        elif active_mode == "js": extension = ".json"
+
+        # return all files under the root dir, with the given file extension
+        matching_files = find_files_by_regex(args.filename, search_dir=app_config["root_storage"], extension=extension)
+
+        # handle file selection from returned list of files
         if not matching_files:
             print(f"Error: No files found matching pattern '{args.filename}' inside local storage.", file=sys.stderr)
             sys.exit(1)
@@ -100,4 +109,9 @@ def main():
             target_file = f"{app_config["root_storage"]}/{prompt_user_for_file(matching_files)}"
 
             print(f"\nExecuting {active_mode.upper()} mode on resolved file pathway: {target_file}")
+
+        # control opening of file or folder in appropriate view
+        if active_mode == "view":
+            launch_writing_environment(target_file)
+        else:
             open_editor_or_folder(target_file)

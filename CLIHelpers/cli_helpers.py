@@ -46,8 +46,26 @@ Resetting/Deleting Configuration:
     sys.exit(0)
 
 
-def find_files_by_regex(pattern_str, search_dir):
-    """Recursively scans a directory structure for files matching a regex pattern."""
+# def find_files_by_regex(pattern_str, search_dir):
+#     """Recursively scans a directory structure for files matching a regex pattern."""
+#     matched_files = []
+#     try:
+#         pattern = re.compile(pattern_str, re.IGNORECASE)
+#     except re.error as e:
+#         print(f"Error: Invalid regex pattern '{pattern_str}': {e}", file=sys.stderr)
+#         sys.exit(1)
+#
+#     for path in Path(search_dir).rglob("*"):
+#         if path.is_file() and pattern.search(path.name):
+#             matched_files.append(path)
+#
+#     return sorted(matched_files)
+
+def find_files_by_regex(pattern_str, search_dir, extension=None):
+    """
+    Recursively scans a directory structure for files matching a regex pattern
+    and an optional file extension (e.g., '.md', 'js', '.txt').
+    """
     matched_files = []
     try:
         pattern = re.compile(pattern_str, re.IGNORECASE)
@@ -55,9 +73,17 @@ def find_files_by_regex(pattern_str, search_dir):
         print(f"Error: Invalid regex pattern '{pattern_str}': {e}", file=sys.stderr)
         sys.exit(1)
 
+    # Normalize extension if provided (ensure it starts with a dot and is lowercase)
+    norm_ext = None
+    if extension:
+        norm_ext = extension if extension.startswith(".") else f".{extension}"
+        norm_ext = norm_ext.lower()
+
     for path in Path(search_dir).rglob("*"):
         if path.is_file() and pattern.search(path.name):
-            matched_files.append(path)
+            # If an extension filter is set, check it before adding
+            if norm_ext is None or path.suffix.lower() == norm_ext:
+                matched_files.append(path)
 
     return sorted(matched_files)
 
