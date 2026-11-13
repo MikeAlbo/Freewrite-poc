@@ -9,6 +9,7 @@ from configApp.app_setup import ensure_application_setup, setup_user_configurati
     load_environment
 from writing_app import launch_writing_environment
 from view_document import open_editor_or_folder
+from ai_service import call_ai_services
 
 
 def main():
@@ -83,13 +84,14 @@ def main():
                 f.write("")
                 # print(f"⏳ Awaiting processing to generate 'agent_response.md' and 'data.json' inside this folder.")
             launch_writing_environment(raw_writing_file)
-        # handle --no-ai flag in writing mode
-        if not args.ai:
-            # todo: create better end message for user with instructions
-            print("will not send to AI LLM")
-            print(args.__dict__) #todo: remove
-            sys.exit(0)
-        print("Sending to AI LLM") #todo: build prompt function to confirm send with error handle
+            # handle --no-ai flag in writing mode
+            if not args.ai:
+                # todo: create better end message for user with instructions
+                print("will not send to AI LLM")
+                print(args.__dict__) #todo: remove
+                sys.exit(0)
+            print("Sending to AI LLM") #todo: build prompt function to confirm send with error handle
+            call_ai_services(raw_writing_file, config=app_config, api_key=api_key)
     else:
         print(f"\nSearching storage structure at: '{app_config['root_storage']}'...\n")
 
