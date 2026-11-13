@@ -11,6 +11,7 @@ import litellm
 MAX_TOKENS = 1000
 
 # set the system prompt for the LLM
+#todo refine the system prompt
 system_prompt = (
         "You are an expert AI assistant. "
         "The user will submit a free writing (stream of consciousness) document, it will have both spelling and grammar mistakes which can be ignored"
@@ -39,6 +40,7 @@ def call_ai_services(file_path, config, api_key:str):
     Returns:
         tuple: (Path to a saved .md file, Path to a saved .json file)
     """
+    #todo: iterate over files in current folder. if user is adding to an existing file, there maybe a md or json file with an existing llm response
     file_path = Path(file_path).resolve()
     if not file_path.exists():
         raise FileNotFoundError(f"Input file not found: {file_path}")

@@ -69,7 +69,10 @@ def main():
         verified_base_name, does_file_exist = verify_unique_filename(base_name, app_config["root_storage"])
         if does_file_exist:
             print("Opening existing file...")
-            launch_writing_environment(f"{app_config["root_storage"]}/{verified_base_name}")
+            existing_file_path = f"{app_config["root_storage"]}/{verified_base_name}"
+            launch_writing_environment(existing_file_path)
+            print("Sending to AI LLM")  # todo: build prompt function to confirm send with error handle
+            call_ai_services(existing_file_path, config=app_config, api_key=api_key)
         else:
             doc_dir, safe_name = prepare_document_sandbox(verified_base_name, app_config["root_storage"])
             raw_writing_file = doc_dir / f"{safe_name}.txt"
