@@ -30,11 +30,7 @@ def prompt_user_to_use_ai(file_path: str | Path, config:dict) -> bool:
     message = (
         f"-----------\n"
         "!!! SENDING FILE TO LLM !!!\n\n"
-        f"You are about to send the following file to your configured LLM provider: {config['provider'].upper()}\n"
-        f"-----------\n"
-        f"{cleaned_file_path}\n"
-        f"-----------\n"
-        f"Model used: {config['model']}\n"
+        f"You are about to send file: {cleaned_file_path} to your configured LLM provider: {config['provider'].upper()}  ({config['model']})\n"
         f"-----------\n"
         "If you choose not to send, then you will exit the program\n"
         f"-----------\n"
