@@ -34,7 +34,7 @@ def main():
     # CLI Architecture
     mode_group = parser.add_mutually_exclusive_group()
     mode_group.add_argument("-write", "-w", action="store_true", help="Create/write a new file (Default Mode)")
-    mode_group.add_argument("-ai", dest="ai_mode", action="store_true", help="Send a file to an AI agent")
+    mode_group.add_argument("-analysis", dest="analysis_mode", action="store_true", help="Send a file to an AI agent")
     mode_group.add_argument("-markdown", "-md", action="store_true", help="Open a given file in markdown")
     mode_group.add_argument("-js","-json", action="store_true", help="Open a JSON file")
     mode_group.add_argument("-view", action="store_true", help="Open the original writing file")
@@ -55,7 +55,7 @@ def main():
         setup_user_configuration()
         sys.exit(0)
     elif args.write: active_mode = "write"
-    elif args.ai_mode: active_mode = "ai"
+    elif args.analysis_mode: active_mode = "analysis"
     elif args.markdown: active_mode = "markdown"
     elif args.js: active_mode = "js"
     elif args.view: active_mode = "view" #todo: refactor to read
@@ -95,6 +95,16 @@ def main():
                 sys.exit(0)
             print("Sending to AI LLM") #todo: build prompt function to confirm send with error handle
             call_ai_services(raw_writing_file, config=app_config, api_key=api_key)
+    elif active_mode == "analysis":
+        base_name = generate_file_name(args.filename)
+        verified_base_name, does_file_exist = verify_unique_filename(base_name, app_config["root_storage"])
+        full_path = app_config["root_storage"] + "/" + verified_base_name
+        if does_file_exist:
+            print(f"Full path: {full_path}")
+            call_ai_services(full_path, config=app_config, api_key=api_key)
+        else:
+            print(f"File {base_name} does not exist")
+            sys.exit(1)
     else:
         print(f"\nSearching storage structure at: '{app_config['root_storage']}'...\n")
 
