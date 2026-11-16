@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import litellm
 
+from CLIHelpers.cli_helpers import clean_path_output
+
 #todo test using localLLM
 
 # set token limit
@@ -23,7 +25,23 @@ system_prompt = (
         "Do not include any raw markdown code fences around the entire JSON response—return raw JSON only."
     )
 
-
+def prompt_user_to_use_ai(file_path: str | Path, config:dict) -> bool:
+    cleaned_file_path = clean_path_output(file_path.__str__())
+    message = (
+        f"-----------\n"
+        "!!! SENDING FILE TO LLM !!!\n\n"
+        f"You are about to send the following file to your configured LLM provider: {config['provider'].upper()}\n"
+        f"-----------\n"
+        f"{cleaned_file_path}\n"
+        f"-----------\n"
+        f"Model used: {config['model']}\n"
+        f"-----------\n"
+        "If you choose not to send, then you will exit the program\n"
+        f"-----------\n"
+    )
+    print(message)
+    user_prompt = input("Would you like to continue? (y/n): ")
+    return user_prompt.lower() == "y" or user_prompt.lower() == "yes"
 
 def call_ai_services(file_path, config, api_key:str):
     """
@@ -40,6 +58,10 @@ def call_ai_services(file_path, config, api_key:str):
     Returns:
         tuple: (Path to a saved .md file, Path to a saved .json file)
     """
+    if not prompt_user_to_use_ai(file_path, config):
+        print("Exiting without sending to AI LLM")
+        sys.exit(0)
+
     #todo: iterate over files in current folder. if user is adding to an existing file, there maybe a md or json file with an existing llm response
     file_path = Path(file_path).resolve()
     if not file_path.exists():
