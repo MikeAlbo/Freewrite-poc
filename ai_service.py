@@ -1,6 +1,7 @@
 import os
 import sys
 import json
+import requests
 
 from pathlib import Path
 import litellm
@@ -8,6 +9,8 @@ import litellm
 from CLIHelpers.cli_helpers import clean_path_output
 
 #todo test using localLLM
+#todo: inside app_setup add function to assign local model (provide link to LiteLLM page)
+#todo: add function to test in localhost has connection and on current model
 
 # set token limit
 MAX_TOKENS = 1000
@@ -30,7 +33,7 @@ def prompt_user_to_use_ai(file_path: str | Path, config:dict) -> bool:
     message = (
         f"-----------\n"
         "!!! SENDING FILE TO LLM !!!\n\n"
-        f"You are about to send file: {cleaned_file_path} to your configured LLM provider: {config['provider'].upper()}  ({config['model']})\n"
+        f"You are about to send file: [{cleaned_file_path}] to your configured LLM provider: {config['provider'].upper()}  ({config['model']})\n"
         f"-----------\n"
         "If you choose not to send, then you will exit the program\n"
         f"-----------\n"
@@ -70,6 +73,11 @@ def call_ai_services(file_path, config, api_key:str):
     provider = config.get("provider", "openai").lower()
     model = config.get("model", "gpt-4o")
 
+    if not test_local_ai_connection(config):
+        print("Local LLM Connection appears to not be running or not configured properly")
+        sys.exit(1)
+
+
     litellm_kwargs = {"model": model, "max_tokens": MAX_TOKENS}
 
     #todo: handle multiple providers keys and localLLM
@@ -80,11 +88,16 @@ def call_ai_services(file_path, config, api_key:str):
         print(e)
         sys.exit(1)
 
+    # litellm_kwargs["model"] = provider/
+
     if provider == "local":
         # Configure local endpoint (e.g., Ollama, LM Studio, vLLM)
         litellm_kwargs["api_base"] = config.get("local_llm_url", "http://localhost:11434")
+
         # Optional dummy key for local servers that expect an authorization header
         # litellm_kwargs["api_key"] = api_key
+
+    print(f"------\n litellm_kwargs: {litellm_kwargs}\n ------\n\n")
 
     # 3. Construct messages with system prompt demanding a structured dual-output JSON wrapper
     user_prompt = f"Here is the content of the file '{file_path.name}':\n\n{file_content}"
@@ -132,3 +145,63 @@ def call_ai_services(file_path, config, api_key:str):
     return output_md_path, output_json_path
 
 
+# check if local connection is working
+def test_local_ai_connection(config):
+    """
+    Tests if the local LLM server is running at the configured URL
+    and verifies that the specified model is available.
+
+    Args:
+        config (dict): Configuration dictionary containing provider, model, and local_llm_url.
+                       e.g. {"provider": "local", "model": "ollama/llama3", "local_llm_url": "http://localhost:11434"}
+
+    Returns:
+        bool: True if the server is healthy and model matches, False otherwise.
+    """
+    provider = config.get("provider", "").lower()
+
+    # If it's a remote provider (e.g., OpenAI, Anthropic), skip local verification
+    if provider != "local":
+        print(f"[*] Provider is '{provider}' (remote). Skipping local connection test.")
+        return True
+
+    local_url = config.get("local_llm_url", "http://localhost:11434").rstrip("/")
+    # Clean up model name if prefixed with provider (e.g., 'ollama/llama3' -> 'llama3')
+    expected_model = config.get("model", "").split("/")[-1].lower()
+
+    print(f"[*] Testing connection to local AI server at: {local_url}")
+
+    try:
+        # 1. Test basic server connectivity using Ollama's /api/tags endpoint (or standard health endpoint)
+        response = requests.get(f"{local_url}/api/tags", timeout=5)
+        response.raise_for_status()
+
+        data = response.json()
+        available_models = [m.get("name", "").lower() for m in data.get("models", [])]
+
+        print(f"[+] Local server is running. Found {len(available_models)} model(s) installed.")
+
+        # 2. Confirm the expected model is available on the local server
+        model_found = any(expected_model in m for m in available_models)
+
+        if not available_models:
+            print(f"[-] Warning: Local server is reachable, but no models are currently installed.")
+            return False
+
+        if not model_found:
+            print(f"[-] Configuration Mismatch: Expected model '{expected_model}' was not found.")
+            print(f"    Available local models: {available_models}")
+            return False
+
+        print(f"[+] Success: Local server is running and model '{expected_model}' is verified.")
+        return True
+
+    except requests.exceptions.ConnectionError:
+        print(f"[-] Connection Error: Could not connect to local LLM server at '{local_url}'. Is it running?")
+        return False
+    except requests.exceptions.Timeout:
+        print(f"[-] Timeout Error: The server at '{local_url}' took too long to respond.")
+        return False
+    except Exception as e:
+        print(f"[-] Unexpected error while checking local AI service: {e}")
+        return False

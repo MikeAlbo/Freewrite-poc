@@ -74,15 +74,22 @@ def setup_user_configuration():
         config["provider"] = "local"
 
         # 1. Ask for the specific local model string needed by Ollama/LM Studio
-        model_input = input("Enter local model identifier (e.g., llama3, mistral, phi3) [llama3]: ").strip()
-        config["model"] = model_input if model_input else "llama3"
+        print(f"\nEnter local model identifier (e.g., llama3, mistral, phi3) [llama3]: ")
+        model_input = select_local_model_interactive()
+        config["model"] = model_input if model_input else "ollama/llama3"
 
         # 2. Ask for the local endpoint URL
         url_input = input(f"Enter your Local LLM API URL [{config['local_llm_url']}]: ").strip()
         if url_input:
             config["local_llm_url"] = url_input
         print(f"ℹ️ Local LLM configured. Ensure your local server is running at {config['local_llm_url']}")
-
+        # 3. Set api_key placeholder text
+        print("\nEnter your Local LLM API Key")
+        local_key_input = input("Leave Blank if none (common): ").strip()
+        if not local_key_input == "":
+            api_key = local_key_input
+        else:
+            api_key = "LOCAL LLM KEY NOT REQUIRED"
     # Only update the .env file if a new API key was explicitly entered
     if api_key is not None:
         with open(ENV_FILE, "w", encoding="utf-8") as env_f:
@@ -167,3 +174,62 @@ def load_environment():
                     api_key = line.split("=", 1)[1].strip()
 
     return config, api_key
+
+
+def select_local_model_interactive():
+    """
+    Presents an interactive menu to choose a popular local LLM service/model
+    or enter a custom one. Returns a formatted 'provider/model' string.
+    """
+    predefined_models = [
+        ("Ollama — Llama 3.2 (3B / 1B)", "ollama/llama3.2"),
+        ("Ollama — Llama 3 (8B)", "ollama/llama3"),
+        ("Ollama — Mistral (7B)", "ollama/mistral"),
+        ("Ollama — Phi-3 (Mini)", "ollama/phi3"),
+        ("Ollama — Gemma 2 (9B)", "ollama/gemma2"),
+        ("LM Studio / Custom (OpenAI-compatible wrapper)", "openai/local-model")
+    ]
+
+    print("\n==============================")
+    print("      LOCAL LLM SELECTOR      ")
+    print("==============================")
+    for idx, (label, _) in enumerate(predefined_models, 1):
+        print(f"  [{idx}] {label}")
+    print(f"  [{len(predefined_models) + 1}] Enter a custom provider/model manually")
+    print("  [0] Cancel / Exit")
+
+    total_options = len(predefined_models) + 1
+
+    while True:
+        try:
+            choice = input(f"\nEnter your choice (0-{total_options}): ").strip()
+            if not choice.isdigit():
+                print("Please enter a valid integer number.")
+                continue
+
+            choice_idx = int(choice)
+            if choice_idx == 0:
+                print("Operation cancelled.")
+                return None
+
+            # Select from predefined list
+            if 1 <= choice_idx <= len(predefined_models):
+                selected_model_str = predefined_models[choice_idx - 1][1]
+                print(f"[+] Selected model config: {selected_model_str}")
+                return selected_model_str
+
+            # Manual entry option
+            elif choice_idx == total_options:
+                custom_input = input(
+                    "Enter custom string (format 'provider/model', e.g., 'ollama/deepseek-r1'): ").strip()
+                if custom_input:
+                    if "/" not in custom_input:
+                        print("[-] Warning: Expected format is usually 'provider/model'. Proceeding with your input.")
+                    print(f"[+] Custom model config: {custom_input}")
+                    return custom_input
+                print("Input cannot be empty. Please try again.")
+            else:
+                print(f"Invalid selection. Please choose a number between 0 and {total_options}.")
+
+        except ValueError:
+            print("Please enter a valid integer.")
